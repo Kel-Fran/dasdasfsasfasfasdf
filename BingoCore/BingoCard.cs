@@ -7,8 +7,8 @@ namespace BingoCore
 	[InlineArray(Rows * Columns)]
 	public struct BingoCard
 	{
-		const byte Rows = 5;
-		const byte Columns = 5;
+		public const byte Rows = 5;
+		public const byte Columns = 5;
 
 		private BingoSlot _;
 

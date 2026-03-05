@@ -1,4 +1,5 @@
 ﻿using BingoCore;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -29,7 +30,26 @@ namespace BingoGUI
 
 		private void BTN_Save_Click(object sender, RoutedEventArgs e)
 		{
+			using var file = File.OpenWrite(TB_FileName.Text);
+			var writer = new StreamWriter(file);
 
+			for (byte i = 0; i < BingoCard.Rows; ++i)
+			{
+				for (byte j = 0; j < BingoCard.Columns; ++j)
+				{
+					var tb = (TextBox)G_Numbers.Children[i * BingoCard.Rows + j];
+					writer.Write(tb.Text);
+
+					// don't make a trailing;
+					if (i == BingoCard.Rows - 1 && j == BingoCard.Columns - 1) continue;
+
+					writer.Write(';');
+				}
+
+				if (i != BingoCard.Rows - 1) writer.Write('\n');
+			}
+
+			writer.Flush();
 		}
 
 		private void GenerateGrid()
@@ -45,12 +65,14 @@ namespace BingoGUI
 					{
 						const byte valueRange = 15;
 
-						value = (byte)Random.Shared.Next(j * valueRange + 1, (j+1) * valueRange + 1);
-					} while(data.Slice(BingoCard.Rows * j, BingoCard.Columns).Contains(value));
+						value = (byte)(Random.Shared.Next((BingoCard.Columns - (j+1)) * valueRange, (BingoCard.Columns - j) * valueRange));
+					} while (data.Contains(value));
 
-					data[i * BingoCard.Rows + j] = value; // TODO: flip
+					data[i * BingoCard.Rows + j] = value;
 				}
 			}
+
+			G_Numbers.Children.Clear();
 
 			for (var i = 0; i < BingoCard.Rows; ++i)
 			{
@@ -67,9 +89,9 @@ namespace BingoGUI
 					}
 					else
 					{
-						element.Text = data[i*BingoCard.Rows + j].ToString();
+						element.Text = data[i * BingoCard.Rows + j].ToString();
 					}
-						G_Numbers.Children.Add(element);
+					G_Numbers.Children.Add(element);
 				}
 			}
 		}
